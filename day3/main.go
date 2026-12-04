@@ -4,34 +4,49 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 )
 
 func hasTree(grid []string, x int, y int) (hasTree bool) {
-	if y >= (len(grid) - 1) {
+	if y >= (len(grid)-1) || y < 0 {
 		return false
 	}
 
-	if x >= (len(grid[0])) {
+	if x >= (len(grid[0])) || x < 0 {
 		return false
 	}
-
 
 	return (grid[y][x] == '#')
 }
 
 func isTopLine(grid []string, x1 int, y1 int, x2 int, y2 int) (hasTopLeft bool) {
-	gap := (x2 - x1)
+	if x1 >= x2 {
+		return false
+	}
 
-	x3, y3 := x1, y1 + gap
-	x4, y4 := x2, y2 + gap
+	topLineXGap := (x2 - x1)
+	topLineYGap := (y2 - y1)
+
+	x3, y3 := x1 - topLineYGap, y1 + topLineXGap
+	x4, y4 := x3 + topLineXGap, y3 + topLineYGap
+
+	fmt.Printf("(%d, %d), (%d, %d), (%d, %d), (%d, %d)\n", x1, y1, x2, y2, x3, y3, x4, y4)
+
+	if hasTree(grid, x3, y3) && hasTree(grid, x4, y4) {
+		fmt.Println(x1, y1, x4, y4)
+	}
 
 	return hasTree(grid, x3, y3) && hasTree(grid, x4, y4)
 }
 
-func numSquaresWithTopRight(grid []string, candidateTopLefts []int, x int, y int) (numSquares int) {
-	for _, x1 := range candidateTopLefts {
-		if isTopLine(grid, x1, y, x, y) {
-			numSquares ++
+func numSquaresWithTopRight(grid []string, trees [][2]int, x2 int, y2 int) (numSquares int) {
+	numSquares = 0
+	for _, tree := range trees {
+		x1 := tree[0]
+		y1 := tree[1]
+
+		if isTopLine(grid, x1, y1, x2, y2) {
+			numSquares++
 		}
 	}
 
@@ -49,15 +64,14 @@ func main() {
 	grid := strings.Split(str, "\n")
 
 	numSquares := 0
-	for y := 0; y < len(grid) - 1; y++ {
+	trees := [][2]int{}
 
-		candidateTopLefts := []int{}
-
+	for y := 0; y < len(grid)-1; y++ {
 		for x := 0; x < len(grid[y]); x++ {
 			if hasTree(grid, x, y) {
-				numSquares += numSquaresWithTopRight(grid, candidateTopLefts, x, y)
-				
-				candidateTopLefts = append(candidateTopLefts, x)
+				numSquares += numSquaresWithTopRight(grid, trees, x, y)
+
+				trees = append(trees, [2]int{x, y})
 			}
 		}
 	}
